@@ -23,7 +23,7 @@ There are no tests or linter. `.env` (gitignored; see `.env.example`) holds `VIT
 
 - Vanilla JS + Vite, no framework. `index.html` is the shell, `src/main.js` does everything (loads data, renders the cards, draws the SVG chart, handles the month picker), and `src/style.css` holds light and dark theme variables.
 - Data lives in Supabase project `xhvtydzqunndxzmrlyth`. The schema is in `supabase/migrations/`:
-  - `companies`: id 1 = IPI, 2 = Cosmopolitan (matches Odoo `res.company` ids).
+  - `companies`: id 1 = IPI, 2 = Cosmopolitan (matches Odoo `res.company` ids). The site shows `name_ar`, which is currently the placeholder names شهيق (IPI) and زفير (Cosmo). `code` (IPI/COSMO) still keys the chart colours.
   - `monthly_sales`: one row per company per month. `invoices`, `returns` and `credit_notes` are positive tax-inclusive EGP. `net_sales` is a generated column (`invoices − returns`).
   - `eta_totals`: ETA totals per period. A row may cover a single month or a range (Jan–Oct 2026 is stored as one combined row). The app shows a monthly ETA ratio only when a single-month row exists. It shows a YTD ETA only when the stored periods start on Jan 1 and end exactly at the selected month.
   - RLS: public `SELECT` only. There are no write policies, so data is loaded with the Supabase MCP / SQL, not from the app.
