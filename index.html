@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>برنامج الفاتورة الإلكترونية – شهيق و زفير</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+  <script type="module" crossorigin src="./assets/index-Db2GCOWN.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BHha8AtN.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">شهيق و زفير</p>
+      <h1>برنامج الفاتورة الإلكترونية</h1>
+      <p class="sub">تقرير المبيعات الشهري: صافي المبيعات ومقارنتها بمنظومة الفاتورة الإلكترونية</p>
+    </div>
+    <label class="picker">
+      <span>الشهر</span>
+      <select id="month" aria-label="اختار الشهر"></select>
+    </label>
+  </header>
+
+  <main id="app" aria-live="polite">
+    <p class="state">جاري تحميل البيانات…</p>
+  </main>
+
+  <footer class="foot">
+    صافي المبيعات = فواتير العملاء المرحّلة − المرتجعات (RRec) فقط. إشعارات الخصم (RINV) مش مخصومة وظاهرة للعلم.
+    المبالغ بالجنيه المصري شاملة الضريبة. أرقام المنظومة من ملفات Tax 8% 2026.
+  </footer>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+</body>
+</html>
