@@ -86,7 +86,7 @@ function render() {
 
   app.innerHTML = `
     <section class="card">
-      <h2>صافي مبيعات أودو للشركتين – ${monthName(key)}</h2>
+      <h2>صافي المبيعات للشركتين – ${monthName(key)}</h2>
       <div class="hero">
         <span class="big">${money(totalNet)}</span>
         <span class="label">جنيه صافي</span>
@@ -97,7 +97,7 @@ function render() {
     <div class="grid-2">${state.companies.map((c) => companyCard(c, key, prevKey)).join('')}</div>
 
     <section class="card">
-      <h2>صافي مبيعات أودو شهرياً</h2>
+      <h2>صافي المبيعات شهرياً</h2>
       <p class="hint">فواتير − مرتجعات RRec، بالجنيه (م = مليون). اضغط على أي شهر لاختياره.</p>
       <div class="legend">${state.companies.map((c) => `<span><i class="swatch" style="background:${COLOR_VAR[c.code]}"></i>${esc(companyLabel(c))}</span>`).join('')}</div>
       <div class="chart-wrap" id="chart"></div>
@@ -109,7 +109,7 @@ function render() {
 
     <section class="card">
       <h2>الإجمالي من أول السنة – يناير إلى ${MONTHS_AR[+key.slice(5) - 1]}</h2>
-      <p class="hint">النسبة = إجمالي المنظومة بالضريبة ÷ صافي مبيعات أودو.</p>
+      <p class="hint">النسبة = إجمالي المنظومة بالضريبة ÷ صافي المبيعات.</p>
       ${ytdTable(key)}
     </section>`;
 
@@ -134,7 +134,7 @@ function companyCard(c, key, prevKey) {
   const ratio = eta ? eta.eta_total / r.net_sales : null;
   const flag = ratio == null ? '' : Math.abs(ratio - 1) <= 0.05
     ? '<span class="flag ok">✓ متطابق تقريباً</span>'
-    : `<span class="flag warn">⚠ ${ratio > 1 ? 'المنظومة أعلى من أودو' : 'المنظومة أقل من أودو'}</span>`;
+    : `<span class="flag warn">⚠ ${ratio > 1 ? 'المنظومة أعلى من المبيعات' : 'المنظومة أقل من المبيعات'}</span>`;
 
   return `
     <section class="card">
@@ -151,7 +151,7 @@ function companyCard(c, key, prevKey) {
       <div class="ratio">
         ${eta
           ? `<div><span class="pct">${pct(ratio)}</span>${flag}</div>
-             <p>إجمالي المنظومة ${money(eta.eta_total)} من صافي أودو ${money(r.net_sales)}</p>
+             <p>إجمالي المنظومة ${money(eta.eta_total)} من صافي المبيعات ${money(r.net_sales)}</p>
              ${eta.note ? `<p>${esc(eta.note)}</p>` : ''}`
           : '<p>إجمالي المنظومة للشهر ده مش متسجّل لوحده (متسجّل ضمن إجمالي مجمّع).</p>'}
       </div>
@@ -174,7 +174,7 @@ function ytdTable(key) {
   const totEta = rows.every((r) => r.eta != null) ? rows.reduce((a, r) => a + r.eta, 0) : null;
   const line = (label, net, eta, cls = '') => `<tr class="${cls}"><td>${label}</td><td class="num">${money(net)}</td><td class="num">${money(eta)}</td><td class="num">${eta == null ? '—' : pct(eta / net)}</td></tr>`;
   return `<table>
-    <thead><tr><th>الشركة</th><th class="num">صافي مبيعات أودو</th><th class="num">إجمالي المنظومة</th><th class="num">النسبة</th></tr></thead>
+    <thead><tr><th>الشركة</th><th class="num">صافي المبيعات</th><th class="num">إجمالي المنظومة</th><th class="num">النسبة</th></tr></thead>
     <tbody>
       ${rows.map((r) => line(esc(companyLabel(r.c)), r.net, r.eta)).join('')}
       ${line('الشركتين', totNet, totEta, 'total')}
@@ -206,7 +206,7 @@ function drawChart(el, selectedKey) {
     return `M${x},${y0}V${y1 + r}Q${x},${y1} ${x + r},${y1}H${x + barW - r}Q${x + barW},${y1} ${x + barW},${y1 + r}V${y0}Z`;
   };
 
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="صافي مبيعات أودو الشهري لكل شركة">`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="صافي المبيعات الشهري لكل شركة">`;
   for (let v = step; v <= top; v += step) {
     svg += `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}"/>`;
     svg += `<text x="${padL - 10}" y="${y(v) + 4}" text-anchor="end">${axisLabel(v)}</text>`;
