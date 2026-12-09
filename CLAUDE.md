@@ -12,7 +12,10 @@ A monthly sales dashboard (Arabic, RTL) for two companies, IPI ("الدولية"
 npm install
 npm run dev       # Vite dev server, http://localhost:5173 (also .claude/launch.json "sales-dashboard")
 npm run build     # production build to dist/
+npm run deploy    # build + force-push dist/ to the gh-pages branch (scripts/deploy.sh)
 ```
+
+Live site: https://mmaher-stack.github.io/claudec-5/ (GitHub Pages, served from the `gh-pages` branch root). `vite.config.js` uses `base: './'` so assets resolve under the `/claudec-5/` path. Deploys use a plain branch push, not a GitHub Actions workflow, because the `gh` token has no `workflow` scope. The publishable key is baked into the public bundle, which is fine: RLS allows reads only.
 
 There are no tests or linter. `.env` (gitignored; see `.env.example`) holds `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
