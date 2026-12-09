@@ -17,6 +17,7 @@ const state = { companies: [], sales: [], eta: [], months: [], selected: null };
 // ---------- formatting ----------
 const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const money = (n) => (n == null ? '—' : fmt.format(Math.round(n)));
+const neg = (n) => (n ? `−${money(n)}` : "0");
 const pct = (n, digits = 1) => (n == null || !isFinite(n) ? '—' : `${(n * 100).toFixed(digits)}%`);
 const millions = (n) => `${(n / 1e6).toFixed(1)} م`;
 const monthKey = (d) => d.slice(0, 7); // 'YYYY-MM'
@@ -97,7 +98,7 @@ function render() {
 
     <section class="card">
       <h2>صافي مبيعات أودو شهرياً</h2>
-      <p class="hint">فواتير − مرتجعات RRec، بالمليون جنيه. اضغط على أي شهر لاختياره.</p>
+      <p class="hint">فواتير − مرتجعات RRec، بالجنيه (م = مليون). اضغط على أي شهر لاختياره.</p>
       <div class="legend">${state.companies.map((c) => `<span><i class="swatch" style="background:${COLOR_VAR[c.code]}"></i>${esc(companyLabel(c))}</span>`).join('')}</div>
       <div class="chart-wrap" id="chart"></div>
       <details>
@@ -142,10 +143,10 @@ function companyCard(c, key, prevKey) {
       ${deltaHtml(r.net_sales, prev?.net_sales, prevKey)}
       <dl class="rows">
         <dt>الفواتير (${fmt.format(r.invoice_count)} فاتورة)</dt><dd>${money(r.invoices)}</dd>
-        <dt>المرتجعات RRec</dt><dd>−${money(r.returns)}</dd>
+        <dt>المرتجعات RRec</dt><dd>${neg(r.returns)}</dd>
         <dt>نسبة المرتجعات</dt><dd>${pct(r.returns / r.invoices)}</dd>
         <div class="sep"></div>
-        <dt class="muted">إشعارات خصم RINV (للعلم، مش مخصومة)</dt><dd class="muted">−${money(r.credit_notes)}</dd>
+        <dt class="muted">إشعارات خصم RINV (للعلم، مش مخصومة)</dt><dd class="muted">${neg(r.credit_notes)}</dd>
       </dl>
       <div class="ratio">
         ${eta
@@ -187,9 +188,12 @@ function drawChart(el, selectedKey) {
   const W = 1100, H = 360, padL = 56, padR = 8, padT = 12, padB = 36;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const series = state.companies;
-  const max = Math.max(...state.sales.map((r) => r.net_sales));
-  const step = 5e6;
+  const max = Math.max(1, ...state.sales.map((r) => r.net_sales));
+  // pick a 1/2/5 × 10^n step so the axis fits the data, whether it is in thousands or millions
+  const raw = max / 4, pow = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((m) => m * pow).find((s) => s >= raw);
   const top = Math.ceil(max / step) * step;
+  const axisLabel = (v) => (top >= 1e6 ? `${+(v / 1e6).toFixed(1)} م` : fmt.format(v));
   const y = (v) => padT + plotH - (v / top) * plotH;
   const colW = plotW / state.months.length;
   const gap = 2;
@@ -205,7 +209,7 @@ function drawChart(el, selectedKey) {
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="صافي مبيعات أودو الشهري لكل شركة">`;
   for (let v = step; v <= top; v += step) {
     svg += `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}"/>`;
-    svg += `<text x="${padL - 10}" y="${y(v) + 4}" text-anchor="end">${v / 1e6} م</text>`;
+    svg += `<text x="${padL - 10}" y="${y(v) + 4}" text-anchor="end">${axisLabel(v)}</text>`;
   }
   state.months.forEach((k, i) => {
     const cx = padL + colW * i + colW / 2;
