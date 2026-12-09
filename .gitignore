@@ -1,2 +1,9 @@
 # Monthly sales report decks contain confidential company figures — keep them local
-*.html
+/*.html
+!/index.html
+
+node_modules/
+dist/
+.env
+.env.*
+!.env.example

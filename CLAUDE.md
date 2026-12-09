@@ -2,35 +2,44 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## What this folder is
+## What this is
 
-Not a software project: there is no build, lint, or test tooling, no package manifest, and no git repository. The folder holds one generated artifact:
+A monthly sales dashboard (Arabic, RTL) for two companies, IPI ("الدولية") and Cosmopolitan ("كوزموبوليتان"). It compares each company's net sales in Odoo with the totals filed on Egypt's ETA e-invoicing system ("المنظومة"). It replaces a static HTML slide deck (`تقرير المبيعات الشهري – نوفمبر 2026.html`). The deck stays local only: `.gitignore` excludes root `*.html` except `index.html`, because the GitHub repo `mmaher-stack/claudec-5` is public.
 
-- `تقرير المبيعات الشهري – نوفمبر 2026.html` — "Monthly Sales Report – November 2026", a self-contained 6-slide HTML presentation in Arabic (Egyptian colloquial, RTL, Cairo font from Google Fonts). It is an export from a deck tool, not hand-written source.
+## Commands
 
-To view it, open the file in a browser (or the built-in browser pane). Navigation: arrow keys, PageUp/PageDown, Space, Home/End; Escape exits.
+```
+npm install
+npm run dev       # Vite dev server, http://localhost:5173 (also .claude/launch.json "sales-dashboard")
+npm run build     # production build to dist/
+```
 
-## Structure of the HTML file (~1.1 MB, ~5,400 lines)
+There are no tests or linter. `.env` (gitignored; see `.env.example`) holds `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
 
-- `<head>`: a strict Content-Security-Policy (no network except Google Fonts; no external scripts or images — keep any edits self-contained), then a huge compiled Tailwind-style `<style>` block (roughly lines 15–5390). Do not hand-edit the CSS.
-- Slides are `<section class="deck-slide" id="N">` elements, each with `data-label` (slide title) and `data-speaker-notes`. All text and figures live inside these sections — edit numbers there.
-- `<script type="application/json" id="deck-motion">`: per-slide background colour and animation steps. Its `slides` array must have one entry per `.deck-slide`; update it when adding or removing slides.
-- A minified inline `<script>` handles 1920×1080 canvas scaling, keyboard/pager navigation and motion. Treat it as vendor code.
+## Architecture
 
-The file is mostly CSS, so Grep for a slide's `data-label` or a specific figure instead of reading the whole file. When extracting text with Python on this Windows machine, write output to a UTF-8 file — printing Arabic to the console fails under the default cp1256 encoding.
+- Vanilla JS + Vite, no framework. `index.html` is the shell, `src/main.js` does everything (loads data, renders the cards, draws the SVG chart, handles the month picker), and `src/style.css` holds light and dark theme variables.
+- Data lives in Supabase project `xhvtydzqunndxzmrlyth`. The schema is in `supabase/migrations/`:
+  - `companies`: id 1 = IPI, 2 = Cosmopolitan (matches Odoo `res.company` ids).
+  - `monthly_sales`: one row per company per month. `invoices`, `returns` and `credit_notes` are positive tax-inclusive EGP. `net_sales` is a generated column (`invoices − returns`).
+  - `eta_totals`: ETA totals per period. A row may cover a single month or a range (Jan–Oct 2026 is stored as one combined row). The app shows a monthly ETA ratio only when a single-month row exists. It shows a YTD ETA only when the stored periods start on Jan 1 and end exactly at the selected month.
+  - RLS: public `SELECT` only. There are no write policies, so data is loaded with the Supabase MCP / SQL, not from the app.
+- The selected month is kept in the URL hash (`#2026-11`).
 
-## Report logic (what the numbers mean)
+## Report logic
 
-Two companies: IPI ("الدولية") and Cosmopolitan ("كوزموبوليتان"). All amounts in EGP, tax-inclusive.
+- **Net sales = posted customer invoices − returns (RRec) only.** Credit notes (RINV) are shown for information and never deducted.
+- Odoo source (read-only): `account.move`, `state = posted`, grouped by `invoice_date` month and `amount_total_signed`.
+  - Invoices: `move_type = out_invoice` in the "Customer Invoices" journal (IPI 499, Cosmo 693).
+  - Returns: `out_refund` in the "Return" journal (IPI 500, Cosmo 694).
+  - RINV: `out_refund` in the Customer Invoices journal.
+- ETA totals are typed in by hand from the "Tax 8% 2026" workbooks (tax-inclusive, after returns).
+- Adding a month: insert two `monthly_sales` rows from Odoo and two single-month `eta_totals` rows.
 
-- **Net Odoo sales = posted customer invoices (INV) − returns (RRec) only.** Credit notes (RINV) are *not* deducted; they appear on a separate line for information.
-- **ETA / e-invoicing totals ("المنظومة")** are entered manually each month from the "Tax 8% 2026" workbooks (tax-inclusive, after returns). Ratio = ETA total ÷ Odoo net sales.
-- The live source report is in Odoo under Documents › Sales (summary, by customer, by salesperson, salesperson × customer, with a period filter).
+## Chart colours
 
-Slide order: 1 title · 2 calculation method · 3 November net sales per company · 4 ETA vs Odoo ratio per company (with notes on why it differs) · 5 monthly net-sales trend chart (Jan–Nov) · 6 year-to-date totals table.
-
-When producing a new month's version, every figure on slides 3–6 changes, and so do the speaker notes and the dates on slides 1–2.
+The company colours were validated as a 2-slot categorical palette with the dataviz validator. Light mode is IPI `#2868B7` and Cosmo `#D97A1E`; dark mode is `#5B9BE6` and `#D9822B`. The old deck's blue/purple pair failed the colour-blindness checks, so don't go back to it.
 
 ## Odoo
 
-Figures come from Odoo (Odoo MCP tools; related skills: `eta-monthly-sales-tax-report`, `sales-deductions-quarterly-report`). Organization policy: never delete any Odoo record, and any Odoo record Claude creates must have "Created by Claude" in its chatter.
+Organization policy: never delete any Odoo record. Any Odoo record Claude creates must have "Created by Claude" in its chatter.
