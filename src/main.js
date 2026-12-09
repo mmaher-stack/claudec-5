@@ -116,7 +116,7 @@ function render() {
   drawChart(document.getElementById('chart'), key);
 }
 
-const companyLabel = (c) => (c.code === 'IPI' ? 'IPI – الدولية' : c.name_ar);
+const companyLabel = (c) => c.name_ar;
 
 function deltaHtml(cur, prev, prevKey) {
   if (prev == null || !prev) return '';
