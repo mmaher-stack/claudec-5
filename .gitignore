@@ -7,3 +7,6 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Local backups (contain real company figures)
+backups/
